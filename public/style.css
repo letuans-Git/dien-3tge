@@ -1,0 +1,19 @@
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Verdana,sans-serif;background:#f4f6f7;color:#1c2429}
+header{background:#0b6b4f;color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px}header h1{margin:0;font-size:1.25rem}header p{margin:4px 0 0;font-size:.85rem;opacity:.9}
+main{max-width:1000px;margin:auto;padding:12px}section,details,#log{background:#fff;border-radius:10px;padding:14px;margin-bottom:12px}
+h2{font-size:1.05rem;margin:0 0 10px}summary{font-weight:bold;cursor:pointer}
+input,select,button,.file{font:inherit;font-size:16px;padding:10px 12px;border:1px solid #c3ccd2;border-radius:8px;background:#fff;min-height:44px}
+input,select{width:100%}button,.file{cursor:pointer;display:inline-block}.file input{display:none}
+.primary{background:#0b6b4f;color:#fff;border-color:#0b6b4f}.danger{color:#b3261e;border-color:#b3261e}
+section>input{margin-bottom:8px}section>.file{margin:0 8px 8px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.row input,.row select{flex:1 1 160px;width:auto}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.card{min-width:0;overflow-wrap:anywhere;display:flex;flex-direction:column;align-items:stretch;gap:4px;text-align:left;padding:8px}.card img,.noimg{width:100%;aspect-ratio:1;object-fit:contain;background:#eef2f5;border-radius:6px}
+.noimg{display:grid;place-items:center;color:#8a99a4;font-size:1.6rem}.card b{font-size:.9rem}.card span{font-size:.85rem}.ok{color:#0b6b4f}.warn{color:#9a6200}
+#log{overflow-wrap:anywhere;max-height:160px;overflow:auto;font-size:.85rem}body.busy header::after{content:"Đang xử lý, giữ màn hình mở…";display:block;margin-top:6px;font-size:.85rem;color:#ffe08a}
+dialog{border:0;border-radius:12px;padding:14px;width:min(640px,96vw);max-height:92vh;overflow:auto}dialog::backdrop{background:rgba(0,0,0,.5)}
+.stage{height:min(46vh,420px);border-radius:8px;overflow:hidden;touch-action:none;background:#eef2f5}.stage canvas{display:block}
+table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{text-align:left;padding:5px 4px;border-bottom:1px solid #e4e9ec;vertical-align:top}th{width:42%;color:#55636d;font-weight:normal}
+.photo{max-width:100%;max-height:260px;display:block;margin-top:10px}.hint{font-size:.8rem;color:#55636d}
+label{display:block;margin-bottom:8px;font-size:.9rem}label.file{font-size:16px}label input,label select{display:block;margin-top:4px}
+.check input{display:inline;width:auto;min-height:0;margin-right:6px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}

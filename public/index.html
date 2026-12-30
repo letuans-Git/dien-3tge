@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data: https:; connect-src 'self' blob: data: https://generativelanguage.googleapis.com https://commons.wikimedia.org https://upload.wikimedia.org https://api.openverse.org https://huggingface.co https://*.hf.space; object-src 'none'; base-uri 'none'">
+<title>Thiết kế điện dân dụng - 3TGE</title>
+<meta name="theme-color" content="#0b6b4f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>Thiết kế điện dân dụng</h1><p>Năng lượng Xanh 3TGE · Giai đoạn 1: Thư viện thiết bị 3D</p></header>
+<main>
+  <section>
+    <h2>1. Sưu tầm tự động</h2>
+    <input id="cmd" placeholder="Ví dụ: Sưu tầm MCB 1P, 2P thông dụng cho nhà dân">
+    <button id="collect" class="primary">Sưu tầm</button>
+  </section>
+  <section>
+    <h2>2. Nhận diện từ ảnh hoặc sơ đồ</h2>
+    <label class="file">Chọn ảnh (một hoặc nhiều)<input id="photos" type="file" accept="image/*" multiple></label>
+    <label class="file">Chụp ảnh<input id="camera" type="file" accept="image/*" capture="environment"></label>
+  </section>
+  <div id="log" hidden></div>
+  <section>
+    <h2>Thư viện thiết bị <span id="count"></span></h2>
+    <div class="row"><input id="search" type="search" placeholder="Tìm theo tên, quy cách"><select id="filter"><option value="">Tất cả loại</option></select><button id="add">Thêm tay</button></div>
+    <div id="grid"></div>
+  </section>
+  <details>
+    <summary>Cài đặt và sao lưu</summary>
+    <label>Khóa Gemini API (lấy ở Google AI Studio)<input id="gemini" type="password" autocomplete="off"></label>
+    <label>Mã Hugging Face (để dựng 3D từ ảnh)<input id="hf" type="password" autocomplete="off" placeholder="hf_..."></label>
+    <label class="check"><input id="auto3d" type="checkbox"> Tự dựng 3D từ ảnh ngay sau khi lưu</label>
+    <button id="saveKeys" class="primary">Lưu cài đặt</button>
+    <p class="hint">Khóa chỉ lưu trên máy này. Ảnh đưa vào sẽ được gửi tới Google (nhận diện) và Hugging Face (dựng 3D). Gói miễn phí không phù hợp cho ảnh mật hoặc thông tin khách hàng.</p>
+    <div class="row"><button id="export">Sao lưu thư viện</button><label class="file">Khôi phục<input id="import" type="file" accept=".json"></label></div>
+  </details>
+</main>
+<dialog id="detail"></dialog>
+<dialog id="editor"></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
