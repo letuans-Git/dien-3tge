@@ -1,27 +1,31 @@
 # Thiết kế điện dân dụng (3TGE) - Giai đoạn 1: Hướng dẫn cài đặt
 
-## A. Đưa phần mềm lên mạng bằng GitHub và Vercel
-1. Đưa toàn bộ nội dung gói mã nguồn (đã giải nén) vào kho GitHub dien-3tge.
-2. Vào https://vercel.com , đăng nhập bằng GitHub.
-3. Add New > Project > Import kho dien-3tge > giữ nguyên cài đặt > Deploy.
-Lưu ý: gói Hobby miễn phí của Vercel chỉ dành cho mục đích phi thương mại.
+## A. Đưa phần mềm lên Vercel
+1. Vào https://vercel.com , đăng nhập bằng GitHub. Add New > Project > Import kho dien-3tge > Deploy.
 
-## B. Lấy khóa Gemini
-1. Vào https://aistudio.google.com , đăng nhập Google.
-2. Bấm "Get API key" > "Create API key". Sao chép khóa. Không bật thanh toán nếu muốn dùng gói miễn phí.
+## B. Tạo kho dùng chung (làm 1 lần)
+1. Trong dự án trên Vercel, mở thẻ Storage > Create Database (hoặc Create Store) > Blob.
+2. Chọn quyền truy cập Public. (Bắt buộc, chọn Private thì phần mềm không chạy.)
+3. Bấm Connect Project, chọn dự án dien-3tge, đủ cả 3 môi trường.
 
-## C. Lấy mã Hugging Face (dựng 3D từ ảnh)
-1. Đăng ký tại https://huggingface.co và xác nhận email.
-2. Vào https://huggingface.co/settings/tokens > Create new token > loại "Read". Sao chép mã (bắt đầu bằng hf_).
+## C. Lấy khóa
+- Gemini: https://aistudio.google.com > Get API key > Create API key.
+- Hugging Face: https://huggingface.co/settings/tokens > Create new token > loại Read.
 
-## D. Cài đặt trong phần mềm
-Mở địa chỉ Vercel > "Cài đặt và sao lưu" > dán 2 khóa > "Lưu cài đặt".
+## D. Đặt khóa trên Vercel (một lần, mọi máy dùng chung)
+1. Dự án > Settings > Environment Variables.
+2. Thêm GEMINI_API_KEY = khóa Gemini.
+3. Thêm HF_TOKEN = mã Hugging Face.
+4. (Không bắt buộc) Thêm APP_CODE = một mã bí mật, nếu sau này muốn chỉ người biết mã mới dùng được.
+5. Vào thẻ Deployments > bấm ba chấm ở bản mới nhất > Redeploy.
 
-## E. Cài lên điện thoại
-- iPhone / iPad: mở địa chỉ bằng Safari > nút Chia sẻ > "Thêm vào Màn hình chính".
-- Android: mở bằng Chrome > menu ba chấm > "Thêm vào màn hình chính" hoặc "Cài đặt ứng dụng".
+## E. Dùng trên mọi thiết bị
+- Mở địa chỉ Vercel bằng Chrome, Edge, Firefox, Safari, Cốc Cốc (bản mới).
+- iPhone / iPad: Safari > Chia sẻ > Thêm vào Màn hình chính.
+- Android: Chrome > ba chấm > Thêm vào màn hình chính.
 
 ## Lưu ý
-- Thư viện và khóa lưu riêng trên từng máy. Chuyển máy bằng "Sao lưu thư viện" và "Khôi phục".
-- Không đưa ảnh có thông tin khách hàng vào phần mềm khi dùng gói miễn phí.
-- Thông số do AI đưa ra có thể sai. Đối chiếu nhãn thiết bị rồi mới bấm "Đã đối chiếu nhãn".
+- Không đăng nhập: ai có địa chỉ trang đều xem, thêm, sửa, xóa được và dùng lượt API của anh. Không chia sẻ địa chỉ rộng rãi.
+- Thiết bị đã xóa nằm trong Thùng rác, khôi phục được.
+- Gói Hobby miễn phí của Vercel chỉ dành cho mục đích phi thương mại.
+- Thông số do AI đưa ra có thể sai. Đối chiếu nhãn rồi mới bấm "Đã đối chiếu nhãn".

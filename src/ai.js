@@ -1,43 +1,29 @@
 import {TYPES, FIELDS} from './core.js';
-const G = 'https://generativelanguage.googleapis.com/v1beta';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-export const cfg = {
-  get(k, def = '') { try { return localStorage.getItem('tk_' + k) ?? def; } catch { return def; } },
-  set(k, v) { try { localStorage.setItem('tk_' + k, v); } catch {} },
+export const code = {
+  get() { try { return localStorage.getItem('tk_code') || ''; } catch { return ''; } },
+  set(v) { try { localStorage.setItem('tk_code', v); } catch {} },
 };
-
-export async function listModels(key) {
-  const r = await fetch(`${G}/models?pageSize=200`, {headers:{'x-goog-api-key':key}});
-  if (!r.ok) throw new Error(r.status === 400 || r.status === 403 ? 'Khóa Gemini không đúng hoặc chưa được cấp quyền.' : 'Không lấy được danh sách model (' + r.status + ').');
-  return (await r.json()).models.filter(m => m.supportedGenerationMethods?.includes('generateContent'))
-    .map(m => m.name.replace('models/','')).filter(n => /flash/.test(n) && !/image|tts|audio|live|transcribe/.test(n));
-}
-async function model(key) {
-  let m = cfg.get('model');
-  if (m) return m;
-  const names = await listModels(key);
-  m = ['gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite'].find(n => names.includes(n)) || names[0];
-  if (!m) throw new Error('Tài khoản Gemini không có model Flash nào.');
-  cfg.set('model', m); return m;
+export async function api(path, body, raw) {
+  const headers = {};
+  if (code.get()) headers['x-app-code'] = code.get();
+  if (body && !raw) headers['content-type'] = 'application/json';
+  const r = await fetch('api/' + path, {method: body ? 'POST' : 'GET', headers, body: body ? (raw ? body : JSON.stringify(body)) : undefined, cache:'no-store'});
+  if (r.status === 401) { const v = prompt('Nhập mã truy cập:'); if (v) { code.set(v.trim()); return api(path, body, raw); } }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.error || 'Máy chủ không phản hồi (' + r.status + ').'), {status: r.status});
+  return j;
 }
 
 let last = 0;
 export async function gemini(parts, onWait) {
-  const key = cfg.get('gemini');
-  if (!key) throw new Error('Chưa có khóa Gemini. Vào mục Cài đặt để nhập.');
-  const m = await model(key);
   for (let i = 0; i < 4; i++) {
     await sleep(Math.max(0, last + 6500 - Date.now())); last = Date.now();   // giữ dưới giới hạn gói miễn phí
-    const r = await fetch(`${G}/models/${m}:generateContent`, {method:'POST',
-      headers:{'content-type':'application/json','x-goog-api-key':key},
-      body: JSON.stringify({contents:[{parts}], generationConfig:{responseMimeType:'application/json'}})});
-    if (r.status === 429 || r.status >= 500) { onWait?.(`Gemini đang bận hoặc hết lượt, chờ ${20*(i+1)} giây…`); await sleep(20000*(i+1)); continue; }
-    if (r.status === 404) { cfg.set('model',''); throw new Error('Model Gemini không còn dùng được. Hãy bấm chạy lại.'); }
-    if (!r.ok) throw new Error('Gemini báo lỗi ' + r.status + ': ' + (await r.text()).slice(0,200));
-    const j = await r.json();
-    const text = j.candidates?.[0]?.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('');
-    try { return JSON.parse(text.replace(/^```json|```$/g,'').trim()); }
-    catch { throw new Error('Gemini trả về dữ liệu không đọc được. Hãy thử lại.'); }
+    try { return (await api('gemini', {parts})).data; }
+    catch (e) {
+      if (e.status !== 429) throw e;
+      onWait?.(`Gemini đang bận hoặc hết lượt, chờ ${20*(i+1)} giây…`); await sleep(20000*(i+1));
+    }
   }
   throw new Error('Hết lượt Gemini miễn phí lúc này. Thử lại sau.');
 }
@@ -113,22 +99,3 @@ export async function pickImage(d, cands, onWait) {
   return cands[r.index] || null;
 }
 
-// ---------- Dựng 3D từ ảnh bằng TRELLIS trên Hugging Face ----------
-export async function photoTo3D(image, onStep) {
-  const token = cfg.get('hf');
-  if (!token) throw new Error('Chưa có mã Hugging Face. Vào Cài đặt để nhập.');
-  const {Client, handle_file} = await import('@gradio/client');
-  onStep?.('Đang kết nối máy dựng 3D…');
-  const app = await Client.connect('trellis-community/TRELLIS', {token});
-  try { await app.predict('/start_session', []); } catch {}
-  onStep?.('Đang tách nền ảnh…');
-  const pre = (await app.predict('/preprocess_image', [handle_file(image)])).data[0];
-  onStep?.('Đang dựng 3D, khoảng 1–3 phút…');
-  const res = (await app.predict('/generate_and_extract_glb', {image: handle_file(pre.url), multiimages: [], seed: 0,
-    ss_guidance_strength: 7.5, ss_sampling_steps: 12, slat_guidance_strength: 3, slat_sampling_steps: 12,
-    multiimage_algo: 'stochastic', mesh_simplify: 0.95, texture_size: 1024})).data;
-  const file = res[2] || res[1];
-  const r = await fetch(file.url, {headers:{Authorization:'Bearer ' + token}});
-  if (!r.ok) throw new Error('Không tải được mô hình 3D (' + r.status + ').');
-  return r.blob();
-}

@@ -3,14 +3,17 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "build": "esbuild src/app.js --bundle --format=esm --minify --splitting --outdir=public --platform=browser --legal-comments=eof"
+    "build": "esbuild src/app.js --bundle --format=esm --minify --splitting --outdir=public --platform=browser --legal-comments=eof --target=es2020,safari15,firefox100",
+    "test": "node test/server.js"
   },
   "author": "",
   "license": "ISC",
   "dependencies": {
     "@gradio/client": "^2.9.0",
+    "@vercel/blob": "^3.0.1",
     "esbuild": "^0.28.2",
     "three": "^0.188.0"
   },
-  "private": true
+  "private": true,
+  "type": "module"
 }
